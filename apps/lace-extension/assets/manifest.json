@@ -24,8 +24,7 @@
     "unlimitedStorage",
     "tabs",
     "windows",
-    "offscreen",
-    "webRequest"
+    "offscreen"
   ],
   "host_permissions": ["<all_urls>"],
   "content_security_policy": {

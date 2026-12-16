@@ -135,10 +135,9 @@ export const ActivitiesFlatlist = ({
 
       NavigationControls.navigate(SheetRoutes.ActivityDetail, {
         activityId: id,
-        activity: activities.find(activity => activity.activityId === id),
       });
     },
-    [activitiesItemUICustomisation, appConfig, address, activities],
+    [activitiesItemUICustomisation, appConfig, address],
   );
 
   const incrementDesiredLoadedActivitiesCountDebounced = useMemo(

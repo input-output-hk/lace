@@ -604,10 +604,9 @@ export const useTokenDetail = ({
       }
       NavigationControls.navigate(SheetRoutes.ActivityDetail, {
         activityId: id,
-        activity: activities.find(activity => activity.activityId === id),
       });
     },
-    [activitiesItemUICustomisation, address, appConfig, activities],
+    [activitiesItemUICustomisation, address, appConfig],
   );
 
   const activityListSections = useMemo(
