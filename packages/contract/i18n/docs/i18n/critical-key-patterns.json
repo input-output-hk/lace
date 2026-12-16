@@ -28,9 +28,7 @@
     "designation-flow.*",
     "midnight.proof-server.custom.*",
     "midnight.proof-server.local-host.description",
-    "v2.portfolio.midnight-banner.description",
-    "midnight.filtered-dust-sync.*",
-    "midnight.fee-recovery.*"
+    "v2.portfolio.midnight-banner.description"
   ],
   "pendingCriticalRestore": {
     "patterns": [
