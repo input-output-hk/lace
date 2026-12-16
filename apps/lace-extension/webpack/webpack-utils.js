@@ -28,6 +28,16 @@ const dedupeOrigins = urls =>
   // Skip blanks: provider URLs default to empty (see ADR 40); new URL('') throws.
   [...new Set(urls.filter(Boolean).map(u => new URL(u).origin))].join(' ');
 
+const checkoutOrigin = endpoint => {
+  if (!endpoint) return '';
+  const url = new URL(endpoint);
+  if (url.protocol !== 'https:' || url.username || url.password)
+    throw new Error(
+      'MELD_CHECKOUT_URL must be an HTTPS URL without credentials',
+    );
+  return url.origin;
+};
+
 const transformManifest = (content, mode) => {
   const path = require('node:path');
 
@@ -146,6 +156,10 @@ const transformManifest = (content, mode) => {
         .replace(
           '$SWAP_PROVIDER_URLS',
           [process.env.STEELSWAP_API_BASE_URL].join(''),
+        )
+        .replace(
+          '$MELD_CHECKOUT_ORIGIN',
+          checkoutOrigin(process.env.MELD_CHECKOUT_URL),
         )
         .replace(
           '$DAPP_EXPLORER_URL',

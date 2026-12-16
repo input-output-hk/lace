@@ -206,7 +206,7 @@ export type SheetParameterList = {
         featureName?: string;
       }
     | undefined;
-  [SheetRoutes.Receive]: undefined;
+  [SheetRoutes.Receive]: { accountId?: string } | undefined;
   [SheetRoutes.Send]: {
     accountId?: AccountId;
     assetsSelected?: Token[];
@@ -262,6 +262,15 @@ export type SheetParameterList = {
   [SheetRoutes.HardwareWalletDiscoveryResults]: undefined;
   [SheetRoutes.Buy]: {
     accountId?: string;
+    source?:
+      | 'account'
+      | 'collateral'
+      | 'governance'
+      | 'menu'
+      | 'portfolio'
+      | 'receive'
+      | 'staking'
+      | 'tokenDetail';
   };
   [SheetRoutes.ThemeSelection]: undefined;
   [SheetRoutes.Language]: undefined;

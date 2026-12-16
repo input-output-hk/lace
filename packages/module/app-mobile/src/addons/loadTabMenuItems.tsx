@@ -11,7 +11,7 @@ const tabMenuItems: ContextualLaceInit<TabMenuItems, AvailableAddons> = () => ({
     {
       id: 'tab-menu-item-buy',
       action: () => {
-        NavigationControls.navigate(SheetRoutes.Buy);
+        NavigationControls.navigate(SheetRoutes.Buy, { source: 'menu' });
       },
       icons: {
         Active: () => <Icon name="Plus" />,

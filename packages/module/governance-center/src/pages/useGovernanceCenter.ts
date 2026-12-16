@@ -17,7 +17,11 @@ import {
 } from '@lace-contract/governance-center';
 import { useTranslation } from '@lace-contract/i18n';
 import { FeatureIds } from '@lace-contract/network';
-import { NavigationControls, SheetRoutes } from '@lace-lib/navigation';
+import {
+  NavigationControls,
+  SheetRoutes,
+  useNavigation,
+} from '@lace-lib/navigation';
 import { formatAmountToLocale } from '@lace-lib/util-render';
 import debounce from 'lodash/debounce';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -61,6 +65,7 @@ const buildDrepLabel = (
 
 export const useGovernanceCenter = () => {
   const { t } = useTranslation();
+  const navigation = useNavigation();
 
   const cardanoAccountsRaw = useLaceSelector(
     'wallets.selectActiveNetworkAccountsByBlockchainName',
@@ -180,10 +185,6 @@ export const useGovernanceCenter = () => {
   // delegates no vote would dress staking up as governance participation.
   const isEarnRewardsAvailable = earnRewardsTarget?.dRep !== undefined;
 
-  const navigateToBuy = useCallback((accountId: string) => {
-    NavigationControls.navigate(SheetRoutes.Buy, { accountId });
-  }, []);
-
   const governanceCards = useMemo<GovernanceCardProps[]>(
     () =>
       cardanoAccounts.map(account => {
@@ -291,7 +292,11 @@ export const useGovernanceCenter = () => {
             : openBrowseDRep,
           onAddFunds: isBuyAvailable
             ? () => {
-                navigateToBuy(account.accountId);
+                if (!navigation.isFocused()) return;
+                NavigationControls.navigate(SheetRoutes.Buy, {
+                  accountId: account.accountId,
+                  source: 'governance',
+                });
               }
             : undefined,
           onUpdateDelegation: openBrowseDRep,
@@ -307,11 +312,11 @@ export const useGovernanceCenter = () => {
       walletNameById,
       adaTicker,
       navigateToBrowseDRep,
-      navigateToBuy,
       navigateToEarnRewards,
       pendingActivitiesByAccount,
       tokensGroupedByAccount,
       isBuyAvailable,
+      navigation,
       t,
     ],
   );

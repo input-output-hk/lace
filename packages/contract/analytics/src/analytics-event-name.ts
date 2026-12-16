@@ -104,6 +104,7 @@ export type AnalyticsEventName =
   | 'portfolio | account carousel | pagination | press'
   | 'portfolio | assets | tab | press'
   | 'portfolio | buy | press'
+  | 'buy | meld checkout | press'
   | 'portfolio | send | press'
   | 'portfolio | receive | press'
   | 'portfolio | view accounts | press'

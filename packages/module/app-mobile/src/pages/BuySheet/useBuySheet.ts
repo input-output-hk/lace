@@ -1,103 +1,130 @@
-import { useUICustomisation } from '@lace-contract/app';
+import { useAnalytics } from '@lace-contract/analytics';
+import { useBuyProvider, useUICustomisation } from '@lace-contract/app';
 import { useTranslation } from '@lace-contract/i18n';
 import { FeatureIds } from '@lace-contract/network';
-import { openUrl } from '@lace-lib/ui-toolkit';
+import { AccountId } from '@lace-contract/wallet-repo';
 import { formatAmountToLocale } from '@lace-lib/util-render';
-import { useCallback, useState, useMemo } from 'react';
+import { useCallback, useMemo, useState, useEffect, useRef } from 'react';
 
 import { useLaceSelector } from '../../hooks';
+
+import { useCheckout } from './useCheckout';
 
 import type { AnyAccount } from '@lace-contract/wallet-repo';
 import type { SheetRoutes, SheetScreenProps } from '@lace-lib/navigation';
 
-export const useBuySheet = (props?: SheetScreenProps<SheetRoutes.Buy>) => {
+export const useBuySheet = ({
+  navigation,
+  route,
+}: SheetScreenProps<SheetRoutes.Buy>) => {
   const { t } = useTranslation();
+  const { trackEvent } = useAnalytics();
   const isBuyAvailable = useLaceSelector(
     'network.selectIsFeatureAvailable',
     FeatureIds.BUY_FLOW,
   );
-  const routeAccountId = props?.route?.params?.accountId;
-  const accountsResult = useLaceSelector('wallets.selectActiveNetworkAccounts');
-  const activeAccountContext = useLaceSelector(
-    'wallets.selectActiveAccountContext',
+  const configuredProvider = useBuyProvider();
+  const provider = isBuyAvailable ? configuredProvider : undefined;
+  const trackedRoute = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (provider && trackedRoute.current !== route.key) {
+      trackedRoute.current = route.key;
+      trackEvent('portfolio | buy | press', {
+        source: route.params?.source ?? 'menu',
+      });
+    }
+  }, [provider, route.key, route.params?.source, trackEvent]);
+  const routeAccountId = route.params?.accountId;
+  const networkAccounts = useLaceSelector(
+    'wallets.selectActiveNetworkAccounts',
+  );
+  const active = useLaceSelector('wallets.selectActiveAccountContext');
+  const activeAccountId = active?.accountId;
+  const activeWalletId = active?.walletId;
+  const wallets = useLaceSelector('wallets.selectActiveNetworkWallets');
+
+  const accounts = useMemo(
+    () =>
+      networkAccounts
+        .filter(
+          account =>
+            account.networkType === 'mainnet' &&
+            (account.blockchainName === 'Cardano' ||
+              account.blockchainName === 'Bitcoin'),
+        )
+        .sort(
+          (a, b) =>
+            Number(b.walletId === activeWalletId) -
+            Number(a.walletId === activeWalletId),
+        ),
+    [networkAccounts, activeWalletId],
   );
 
-  const accounts: AnyAccount[] = Array.isArray(accountsResult)
-    ? accountsResult
-    : [];
-
-  // Find the index of the active account to use as initial selection
-  // Prefer route param accountId, fall back to active account context
-  const activeAccountIndex = useMemo(() => {
-    const targetAccountId = routeAccountId ?? activeAccountContext?.accountId;
-    if (!targetAccountId) return 0;
-    const index = accounts.findIndex(
-      account => account.accountId === targetAccountId,
-    );
-    return index >= 0 ? index : 0;
-  }, [accounts, routeAccountId, activeAccountContext?.accountId]);
-
-  const [selectedAccountIndex, setSelectedAccountIndex] =
-    useState(activeAccountIndex);
-
-  const selectedAccount = accounts[selectedAccountIndex] || accounts[0];
+  // A wallet change can replace the active account while this sheet is open.
+  const initialId = routeAccountId ?? activeAccountId ?? accounts[0]?.accountId;
+  const [pickedId, setPickedId] = useState(initialId);
+  useEffect(() => {
+    setPickedId(current => routeAccountId ?? current ?? initialId);
+  }, [routeAccountId, initialId]);
+  const selectedAccount = accounts.find(
+    account => account.accountId === pickedId,
+  );
+  const accountId = selectedAccount?.accountId;
+  const blockchain = selectedAccount?.blockchainName;
+  const asset =
+    blockchain === 'Cardano'
+      ? 'ADA'
+      : blockchain === 'Bitcoin'
+      ? 'BTC'
+      : undefined;
 
   const [sendFlowSheetCustomisation] = useUICustomisation(
     'addons.loadSendFlowSheetUICustomisations',
-    {
-      blockchainOfTheTransaction: selectedAccount?.blockchainName ?? 'Cardano',
-    },
+    { blockchainOfTheTransaction: blockchain ?? 'Cardano' },
   );
-
-  // Banxa and similar ramps expect mainnet-style tickers (e.g. ADA, BTC), not testnet
-  // labels (e.g. tADA). Token ids for native assets still match the user's network.
   const nativeTokenInfo = useMemo(
     () =>
       sendFlowSheetCustomisation?.nativeTokenInfo?.({ networkType: 'mainnet' }),
     [sendFlowSheetCustomisation],
   );
 
-  const addressResult = useLaceSelector(
+  const receive = useLaceSelector(
     'addresses.selectByAccountId',
-    selectedAccount?.accountId,
-  );
-
-  const address = useMemo(() => {
-    return Array.isArray(addressResult) ? addressResult[0] : addressResult;
-  }, [addressResult]);
-
-  // Get the tokens for the selected account
+    accountId ?? AccountId(''),
+  )[0];
+  const address =
+    receive?.blockchainName === blockchain && receive?.accountId === accountId
+      ? receive?.address
+      : undefined;
   const accountTokens = useLaceSelector(
     'tokens.selectAggregatedFungibleTokensByAccountId',
-    selectedAccount?.accountId,
+    accountId ?? '',
   );
 
   const getAccountName = useCallback(
     (account: AnyAccount): string => {
-      return account?.metadata?.name ?? t('v2.generic.account.default-name');
+      const name =
+        account.metadata.name || t('v2.generic.account.default-name');
+      const wallet =
+        wallets.length > 1 &&
+        wallets.find(item => item.walletId === account.walletId);
+      return wallet ? `${wallet.metadata.name} · ${name}` : name;
     },
-    [t],
+    [t, wallets],
   );
-
-  const accountName = useMemo(
-    () =>
-      selectedAccount
-        ? getAccountName(selectedAccount)
-        : String(t('v2.generic.account.default-name')),
-    [selectedAccount, getAccountName, t],
-  );
+  const accountName = selectedAccount
+    ? getAccountName(selectedAccount)
+    : t('v2.generic.account.select');
 
   const dropdownItems = useMemo(
     () =>
       accounts.length > 0
         ? accounts.map(account => {
-            const name = getAccountName(account);
+            const text = getAccountName(account);
             return {
               id: account.accountId,
-              text: name,
-              avatar: {
-                fallback: name.substring(0, 2).toUpperCase(),
-              },
+              text,
+              avatar: { fallback: text.substring(0, 2).toUpperCase() },
             };
           })
         : [
@@ -111,72 +138,51 @@ export const useBuySheet = (props?: SheetScreenProps<SheetRoutes.Buy>) => {
   );
 
   const actionText = useMemo(() => {
-    if (!selectedAccount || !accountTokens || !nativeTokenInfo) return '';
-
-    const { tokenId, displayShortName } = nativeTokenInfo;
-
-    const nativeToken = accountTokens.find(token => token.tokenId === tokenId);
-
-    const formattedAvailable = formatAmountToLocale(
-      nativeToken?.available.toString() || '0',
-      nativeToken?.decimals ?? nativeTokenInfo.decimals,
+    if (!asset || nativeTokenInfo?.displayShortName !== asset) return '';
+    const nativeToken = accountTokens.find(
+      token => token.tokenId === nativeTokenInfo.tokenId,
     );
+    if (!nativeToken) return '';
+    const formatted = formatAmountToLocale(
+      nativeToken.available.toString(),
+      nativeToken.decimals ?? nativeTokenInfo.decimals,
+    );
+    return `${formatted} ${asset}`;
+  }, [asset, accountTokens, nativeTokenInfo]);
 
-    return nativeToken ? `${formattedAvailable} ${displayShortName}` : '';
-  }, [selectedAccount, accountTokens, nativeTokenInfo]);
-
-  const handleOpenBanxaUrl = useCallback(() => {
-    const banxaUrl = process.env.EXPO_PUBLIC_BANXA_URL;
-
-    if (!isBuyAvailable || !banxaUrl) return;
-
-    let url = banxaUrl;
-
-    if (address && selectedAccount) {
-      const coinType = nativeTokenInfo?.displayShortName;
-
-      if (!coinType) {
-        // Use the base URL without parameters for unsupported blockchains
-        void openUrl({
-          url,
-          onError: () => {
-            // Error handling is done in the openUrl utility
-          },
-        });
-        return;
-      }
-
-      const walletAddress = String(address.address);
-
-      const params = new URLSearchParams({
-        coinType,
-        walletAddress,
-      });
-
-      url = `${url}?${params.toString()}`;
-    }
-
-    void openUrl({
-      url,
-      onError: () => {
-        // Error handling is done in the openUrl utility
-      },
-    });
-  }, [isBuyAvailable, selectedAccount, address, nativeTokenInfo]);
-
-  const handleAccountSelection = useCallback((index: number) => {
-    setSelectedAccountIndex(index);
-  }, []);
+  const { startCheckout, isLoading, hasFailed } = useCheckout({
+    navigation,
+    provider,
+    accountId,
+    activeAccountId,
+    asset,
+    address,
+    openError: t('v2.buy-flow.open-checkout-error', {
+      provider: provider?.name,
+    }),
+  });
+  const handleAccountSelection = useCallback(
+    (index: number) => {
+      const account = accounts[index];
+      if (account) setPickedId(account.accountId);
+    },
+    [accounts],
+  );
 
   return {
-    accounts,
-    isBuyAvailable,
-    selectedAccount,
-    address,
+    provider: provider?.name,
+    accountId,
     accountName,
     dropdownItems,
     actionText,
-    handleOpenBanxaUrl,
+    startCheckout,
+    isLoading,
+    isDisabled: !provider || !asset || !address || isLoading,
+    status: hasFailed
+      ? t('v2.buy-flow.checkout-unavailable')
+      : !asset || !address
+      ? t('v2.buy-flow.select-mainnet-account')
+      : undefined,
     handleAccountSelection,
     t,
   };

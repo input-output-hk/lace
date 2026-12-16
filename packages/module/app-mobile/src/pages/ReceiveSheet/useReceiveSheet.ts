@@ -1,7 +1,8 @@
 import { useAnalytics } from '@lace-contract/analytics';
-import { useUICustomisation } from '@lace-contract/app';
+import { useBuyProvider, useUICustomisation } from '@lace-contract/app';
 import { useTranslation } from '@lace-contract/i18n';
 import { FeatureIds } from '@lace-contract/network';
+import { NavigationControls, SheetRoutes } from '@lace-lib/navigation';
 import {
   getBlockchainColor,
   getCurrentReceiveAddress,
@@ -20,7 +21,7 @@ import type { ReceiveSheetAddressData } from '@lace-contract/app';
 import type { AnyAccount } from '@lace-contract/wallet-repo';
 import type { ReceiveSheetAddressData as ReceiveToolkitAddressData } from '@lace-lib/ui-toolkit';
 
-export const useReceiveSheet = () => {
+export const useReceiveSheet = (routeAccountId?: string) => {
   const { t } = useTranslation();
   const { theme } = useTheme();
   const { trackEvent } = useAnalytics();
@@ -32,26 +33,21 @@ export const useReceiveSheet = () => {
 
   const accounts = Array.isArray(accountsResult) ? accountsResult : [];
 
-  // Find the index of the active account to use as initial selection
-  const activeAccountIndex = useMemo(() => {
-    if (!activeAccountContext?.accountId) return 0;
-    const index = accounts.findIndex(
-      account => account.accountId === activeAccountContext.accountId,
-    );
-    return index >= 0 ? index : 0;
-  }, [accounts, activeAccountContext?.accountId]);
-
-  // Accounts can hydrate after mount, so `activeAccountIndex` is 0 until the
-  // active account is found. Seeding state with it would freeze that stale 0;
-  // deferring to it until the user picks keeps the active account selected.
-  const [pickedAccountIndex, setPickedAccountIndex] = useState<number>();
-  const selectedAccountIndex = pickedAccountIndex ?? activeAccountIndex;
+  const [pickedAccountId, setPickedAccountId] = useState(routeAccountId);
+  useEffect(() => {
+    setPickedAccountId(routeAccountId);
+  }, [routeAccountId]);
+  const targetId = pickedAccountId ?? activeAccountContext?.accountId;
+  const selectedAccountIndex = targetId
+    ? accounts.findIndex(account => account.accountId === targetId)
+    : 0;
   const showToast = useDispatchLaceAction('ui.showToast');
 
   const isBuyAvailable = useLaceSelector(
     'network.selectIsFeatureAvailable',
     FeatureIds.BUY_FLOW,
   );
+  const provider = useBuyProvider();
 
   const headerTitle = t('v2.sheets.receive.title');
   const shareText = t('v2.generic.btn.share');
@@ -64,7 +60,10 @@ export const useReceiveSheet = () => {
     'addresses.selectByAccountId',
     selectedAccount?.accountId,
   );
-  const isMidnightAccount = selectedAccount?.blockchainName === 'Midnight';
+  const canBuy =
+    isBuyAvailable &&
+    (selectedAccount?.blockchainName === 'Cardano' ||
+      selectedAccount?.blockchainName === 'Bitcoin');
 
   const [receiveSheetAddressDataCustomisation] = useUICustomisation(
     'addons.loadReceiveSheetAddressDataCustomisations',
@@ -119,58 +118,28 @@ export const useReceiveSheet = () => {
     setSelectedAddressTabIndex(tabIndex);
   }, []);
 
-  const [sendFlowSheetCustomisation] = useUICustomisation(
-    'addons.loadSendFlowSheetUICustomisations',
-    {
-      blockchainOfTheTransaction: selectedAccount?.blockchainName ?? 'Cardano',
-    },
-  );
-
-  const nativeTokenInfo = useMemo(
-    () =>
-      sendFlowSheetCustomisation?.nativeTokenInfo?.({ networkType: 'mainnet' }),
-    [sendFlowSheetCustomisation],
-  );
-
   const onBuyAssetsPress = useCallback(() => {
-    const banxaUrl = process.env.EXPO_PUBLIC_BANXA_URL;
-
-    if (!isBuyAvailable || !banxaUrl) return;
-
-    let url = banxaUrl;
-
+    if (!canBuy || !provider || !selectedAccount || !currentAddress) return;
     trackEvent('receive | buy assets | press');
-    if (addressData && selectedAccount) {
-      const coinType = nativeTokenInfo?.displayShortName;
-      const currentAddr = Array.isArray(addressData)
-        ? addressData[0]?.address?.address
-        : addressData?.address;
-      trackEvent('receive | buy assets | address | press');
-
-      if (coinType && currentAddr) {
-        const params = new URLSearchParams({
-          coinType,
-          walletAddress: String(currentAddr),
-        });
-        url = `${url}?${params.toString()}`;
-        trackEvent('receive | buy assets | url | press');
-      }
+    if (provider.name === 'Meld') {
+      NavigationControls.navigate(SheetRoutes.Buy, {
+        accountId: selectedAccount.accountId,
+        source: 'receive',
+      });
+      return;
     }
 
+    const params = new URLSearchParams({
+      coinType: selectedAccount.blockchainName === 'Cardano' ? 'ADA' : 'BTC',
+      walletAddress: currentAddress.address,
+    });
     void openUrl({
-      url,
+      url: `${provider.url}?${params.toString()}`,
       onError: () => {
-        // Error handling is done in the openUrl utility
         trackEvent('receive | buy assets | url | error');
       },
     });
-  }, [
-    isBuyAvailable,
-    selectedAccount,
-    addressData,
-    nativeTokenInfo,
-    trackEvent,
-  ]);
+  }, [canBuy, provider, selectedAccount, currentAddress, trackEvent]);
 
   const getAddressInfo =
     selectedAccount &&
@@ -267,10 +236,10 @@ export const useReceiveSheet = () => {
 
   const onSelectItem = useCallback(
     (index: number) => {
-      setPickedAccountIndex(index);
+      setPickedAccountId(accounts[index]?.accountId);
       trackEvent('receive | account | select | press', { index });
     },
-    [setPickedAccountIndex, trackEvent],
+    [accounts, trackEvent],
   );
 
   const onCopyAddressPress = (addr: string) => {
@@ -286,10 +255,8 @@ export const useReceiveSheet = () => {
     onSelectItem,
     headerTitle,
     shareText,
-    buyAssetsText:
-      isBuyAvailable && !isMidnightAccount ? buyAssetsText : undefined,
-    onBuyAssetsPress:
-      isBuyAvailable && !isMidnightAccount ? onBuyAssetsPress : undefined,
+    buyAssetsText: canBuy ? buyAssetsText : undefined,
+    onBuyAssetsPress: canBuy ? onBuyAssetsPress : undefined,
     theme,
     actionText,
     userFallback,

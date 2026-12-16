@@ -52,8 +52,11 @@ export const CollateralSheet = (
 
   const handleBuy = useCallback(() => {
     if (!isBuyAvailable) return;
-    NavigationControls.navigate(SheetRoutes.Buy);
-  }, [isBuyAvailable]);
+    NavigationControls.navigate(SheetRoutes.Buy, {
+      accountId,
+      source: 'collateral',
+    });
+  }, [accountId, isBuyAvailable]);
 
   useEffect(() => {
     if (state === 'failure') {

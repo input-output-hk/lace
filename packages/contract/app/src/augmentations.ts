@@ -24,6 +24,10 @@ import type { DynamicallyLoadedInit } from '@lace-contract/module';
 import type { Observable } from 'rxjs';
 
 declare module '@lace-contract/module' {
+  interface AppConfig {
+    buyProvider?: { name: 'Banxa' | 'Meld'; url: string };
+  }
+
   interface SideEffectDependencies {
     performAppReload: () => Observable<void>;
   }

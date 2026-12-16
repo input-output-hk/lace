@@ -42,7 +42,7 @@ describe('config validation', () => {
     EXPO_PUBLIC_FAQ_COPY_PASTE_RECOVERY_PHRASE_URL:
       'https://example.com/faq-copy',
     EXPO_PUBLIC_ZENDESK_NEW_REQUEST_URL: 'https://example.com/zendesk',
-    EXPO_PUBLIC_BANXA_URL: 'https://example.com/banxa',
+    EXPO_PUBLIC_MELD_CHECKOUT_URL: 'https://example.com/buy/checkout',
     EXPO_PUBLIC_GOV_TOOLS_URL: 'https://example.com/gov',
     EXPO_PUBLIC_LEARN_MORE_URL: 'https://example.com/learn-more',
     EXPO_PUBLIC_URL_LACE_PAGE: 'https://example.com/lace-link',
@@ -85,6 +85,10 @@ describe('config validation', () => {
       expect(appConfig).not.toBeNull();
       expect(configValidationError).toBeNull();
       expect(appConfig?.postHogUrl).toBe('https://posthog.example.com');
+      expect(appConfig?.buyProvider).toEqual({
+        name: 'Meld',
+        url: 'https://example.com/buy/checkout',
+      });
       expect(appConfig?.postHogApiToken).toBe('test-token');
       expect(appConfig?.midnightFoundationTermsAndConditionsUrl).toBe(
         'https://www.lace.io/legal/midnight-network-third-party-notice',
@@ -94,6 +98,18 @@ describe('config validation', () => {
       );
       expect(appConfig?.defaultMidnightTestnetNetworkId).toBe('undeployed');
       expect(appConfig?.defaultTestnetChainId).toBe(Cardano.ChainIds.Preprod);
+    });
+
+    it('keeps the wallet usable without a checkout service and ignores a stale referral URL', async () => {
+      Object.assign(
+        process.env,
+        createValidEnvironment({
+          EXPO_PUBLIC_BANXA_URL: 'https://banxa.invalid',
+        }),
+      );
+      delete process.env.EXPO_PUBLIC_MELD_CHECKOUT_URL;
+      const { appConfig } = await import('../src/app/util/config');
+      expect(appConfig?.buyProvider).toEqual({ name: 'Meld', url: '' });
     });
 
     it('allows explicit Midnight legal URL overrides', async () => {

@@ -32,9 +32,9 @@ interface TokensByAccount {
 type NativeTokenInfo = ReturnType<AccountUICustomisation['nativeTokenInfo']>;
 
 interface PortfolioActionsForCard {
-  onBuyPress?: () => void;
+  onAccountBuyPress?: (accountId: AccountId) => void;
   onSendPress?: () => void;
-  onReceivePress?: () => void;
+  onAccountReceivePress: (accountId: AccountId) => void;
   onSwapPress?: () => void;
 }
 
@@ -201,9 +201,15 @@ export const transformAccountToCard = ({
       prices: prices ?? {},
       timeRange,
     }),
-    onBuyPress: portfolioActions.onBuyPress,
+    onBuyPress:
+      blockchainName === 'Cardano' || blockchainName === 'Bitcoin'
+        ? portfolioActions.onAccountBuyPress?.bind(null, account.accountId)
+        : undefined,
     onSendPress: createSendAction(account.accountId),
-    onReceivePress: portfolioActions.onReceivePress,
+    onReceivePress: portfolioActions.onAccountReceivePress.bind(
+      null,
+      account.accountId,
+    ),
     onSwapPress: portfolioActions.onSwapPress,
     variant: 'standard',
     onAccountsPress: createAccountsAction(),

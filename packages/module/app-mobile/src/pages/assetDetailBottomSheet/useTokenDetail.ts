@@ -167,6 +167,14 @@ export const useTokenDetail = ({
     [aggregatedFungibleTokens, selectedToken?.tokenId],
   );
 
+  const buyAccountId =
+    isBuyAvailable &&
+    (selectedTokenData?.blockchainName === 'Cardano' ||
+      selectedTokenData?.blockchainName === 'Bitcoin') &&
+    selectedTokenData.blockchainName === selectedToken?.blockchainName
+      ? selectedTokenData.accountId
+      : undefined;
+
   const { distribution: tokenDistribution, totals: tokenTotals } =
     useLaceSelector(
       'tokens.selectTokenDistributionWithTotalsForVisibleAccounts',
@@ -467,9 +475,12 @@ export const useTokenDetail = ({
   }, [selectedToken, accountId]);
 
   const onBuyPress = useCallback(() => {
-    if (!isBuyAvailable) return;
-    NavigationControls.navigate(SheetRoutes.Buy);
-  }, [isBuyAvailable]);
+    if (!buyAccountId) return;
+    NavigationControls.navigate(SheetRoutes.Buy, {
+      accountId: buyAccountId,
+      source: 'tokenDetail',
+    });
+  }, [buyAccountId]);
 
   const onEditNamePress = useCallback(() => {
     if (!selectedToken) return;
@@ -604,9 +615,10 @@ export const useTokenDetail = ({
       }
       NavigationControls.navigate(SheetRoutes.ActivityDetail, {
         activityId: id,
+        activity: activities.find(activity => activity.activityId === id),
       });
     },
-    [activitiesItemUICustomisation, address, appConfig],
+    [activitiesItemUICustomisation, address, appConfig, activities],
   );
 
   const activityListSections = useMemo(
@@ -673,7 +685,7 @@ export const useTokenDetail = ({
 
   const actions = useMemo(
     () => ({
-      onBuyPress: isBuyAvailable ? onBuyPress : undefined,
+      onBuyPress: buyAccountId ? onBuyPress : undefined,
       onSendPress,
       onSelectItem,
       onTimeRangeChange: handleTimeRangeChange,
@@ -686,7 +698,7 @@ export const useTokenDetail = ({
       onBackToPortfolioPress,
     }),
     [
-      isBuyAvailable,
+      buyAccountId,
       onBuyPress,
       onSendPress,
       onSelectItem,
