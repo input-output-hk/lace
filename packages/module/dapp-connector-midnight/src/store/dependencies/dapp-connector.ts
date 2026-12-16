@@ -55,6 +55,36 @@ type ConnectMidnightDappConnectorParams<T> = {
   onPendingActivity?: (activity: Activity) => void;
 };
 
+// Only the transport may fill the slot after the dApp-facing parameters.
+const WalletApiMethodArity: {
+  [K in keyof ExtendedDAppConnectorWalletAPI]: Required<
+    Parameters<ExtendedDAppConnectorWalletAPI[K]>
+  >['length'];
+} = {
+  getShieldedBalances: 0,
+  getUnshieldedBalances: 0,
+  getDustBalance: 0,
+  getShieldedAddresses: 0,
+  getUnshieldedAddress: 0,
+  getDustAddress: 0,
+  balanceUnsealedTransaction: 2,
+  balanceSealedTransaction: 2,
+  makeTransfer: 2,
+  makeIntent: 3,
+  signData: 2,
+  getConfiguration: 0,
+  getConnectionStatus: 0,
+  submitTransaction: 1,
+  proofCommand: 1,
+  checkCircuit: 1,
+  proveCircuit: 1,
+  getTxHistory: 2,
+  hintUsage: 1,
+  getNetworkId: 0,
+  checkNetworkSupport: 1,
+  isLocked: 0,
+};
+
 const ensureWalletUnlocked = async (isUnlocked$: Observable<boolean>) => {
   const isUnlocked = await firstValueFrom(isUnlocked$);
   if (isUnlocked) return;
@@ -151,10 +181,10 @@ export const initializeMidnightDappConnectorSideEffectDependencies = ({
                               ErrorCodes.InternalError,
                               'Unknown sender',
                             );
-                          return {
-                            args: [...args, { sender }],
-                            method,
-                          };
+                          const arity = WalletApiMethodArity[methodName];
+                          const paddedArgs = args.slice(0, arity);
+                          paddedArgs[arity] = { sender };
+                          return { args: paddedArgs, method };
                         },
                       },
               },

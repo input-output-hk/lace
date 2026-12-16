@@ -148,7 +148,7 @@ const selectFeatureFlagsForAvailability = createSelector(
   featuresSelectors.features.selectNextFeatureFlags,
   (_: unknown, featureId: FeatureId) => featureId,
   (loadedFeatures, nextFeatureFlags, featureId) =>
-    // Banxa has no module to reload; remote changes can apply to open views.
+    // Buy has no module to reload; remote changes can apply to open views.
     featureId === FeatureIds.BUY_FLOW && nextFeatureFlags
       ? nextFeatureFlags.features
       : loadedFeatures.featureFlags,

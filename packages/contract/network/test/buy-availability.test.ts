@@ -24,7 +24,7 @@ const initial = {
 };
 const available = networkSelectors.network.selectIsFeatureAvailable;
 
-describe('Banxa remote availability', () => {
+describe('Buy remote availability', () => {
   it('applies flag removal and restoration to open views before a module reload', () => {
     const disabled = featuresReducers.features(
       initial,

@@ -595,11 +595,17 @@ export class MidnightDappConnectorApi
     desiredInputs: DesiredInput[],
     desiredOutputs: DesiredOutput[],
     ...optionsAndSender: [
-      options: { intentId: number | 'random'; payFees: boolean },
+      options: { intentId: number | 'random'; payFees: boolean } | undefined,
       senderContext: SenderContext,
     ]
   ): Promise<{ tx: string }> {
     const [options, { sender }] = optionsAndSender;
+    if (!options) {
+      throw new APIError(
+        ErrorCodes.InvalidRequest,
+        'makeIntent requires options',
+      );
+    }
     const wallet = await this.ensureWallet(sender);
 
     const swapInputs = groupMidnightConnectorInputs(desiredInputs);

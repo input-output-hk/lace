@@ -5,6 +5,7 @@ import {
   SheetRoutes,
   StackRoutes,
   TabRoutes,
+  useNavigation,
 } from '@lace-lib/navigation';
 import { useMemo } from 'react';
 
@@ -14,8 +15,10 @@ import type { AccountId } from '@lace-contract/wallet-repo';
 
 export interface PortfolioActionsResult {
   onBuyPress: (() => void) | undefined;
+  onAccountBuyPress?: (accountId: AccountId) => void;
   onSendPress: () => void;
   onReceivePress: () => void;
+  onAccountReceivePress: (accountId: AccountId) => void;
   onAccountsPress: () => void;
 }
 
@@ -26,6 +29,7 @@ interface UsePortfolioActionsReturn {
 }
 
 export const usePortfolioActions = (): UsePortfolioActionsReturn => {
+  const navigation = useNavigation();
   const isBuyAvailable = useLaceSelector(
     'network.selectIsFeatureAvailable',
     FeatureIds.BUY_FLOW,
@@ -38,22 +42,34 @@ export const usePortfolioActions = (): UsePortfolioActionsReturn => {
 
   const { trackEvent } = useAnalytics();
 
-  const portfolioActions = useMemo<PortfolioActionsResult>(
-    () => ({
+  const portfolioActions = useMemo<PortfolioActionsResult>(() => {
+    const buy = (accountId?: AccountId) => {
+      if (!navigation.isFocused()) return;
+      NavigationControls.navigate(SheetRoutes.Buy, {
+        accountId,
+        source: accountId ? 'account' : 'portfolio',
+      });
+    };
+    const receive = (accountId?: AccountId) => {
+      if (!navigation.isFocused()) return;
+      trackEvent('portfolio | receive | press');
+      NavigationControls.navigate(SheetRoutes.Receive, { accountId });
+    };
+    return {
       onBuyPress: isBuyAvailable
         ? () => {
-            trackEvent('portfolio | buy | press');
-            NavigationControls.navigate(SheetRoutes.Buy);
+            buy();
           }
         : undefined,
+      onAccountBuyPress: isBuyAvailable ? buy : undefined,
       onSendPress: () => {
         trackEvent('portfolio | send | press');
         NavigationControls.navigate(SheetRoutes.Send);
       },
       onReceivePress: () => {
-        trackEvent('portfolio | receive | press');
-        NavigationControls.navigate(SheetRoutes.Receive);
+        receive();
       },
+      onAccountReceivePress: receive,
       onAccountsPress: () => {
         trackEvent('portfolio | view accounts | press');
         NavigationControls.navigate(StackRoutes.Home, {
@@ -67,9 +83,8 @@ export const usePortfolioActions = (): UsePortfolioActionsReturn => {
             });
           }
         : undefined,
-    }),
-    [isBuyAvailable, isSwapAvailable, trackEvent],
-  );
+    };
+  }, [isBuyAvailable, isSwapAvailable, navigation, trackEvent]);
 
   const createSendAction = useMemo(
     () => (accountId: AccountId) => () => {

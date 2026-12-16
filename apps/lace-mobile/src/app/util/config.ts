@@ -79,7 +79,9 @@ const validateEnvironment = (): AppConfig | null => {
           .EXPO_PUBLIC_FAQ_COPY_PASTE_RECOVERY_PHRASE_URL as string,
         ZENDESK_NEW_REQUEST_URL: process.env
           .EXPO_PUBLIC_ZENDESK_NEW_REQUEST_URL as string,
-        BANXA_URL: process.env.EXPO_PUBLIC_BANXA_URL as string,
+        MELD_CHECKOUT_URL: process.env.EXPO_PUBLIC_MELD_CHECKOUT_URL as
+          | string
+          | undefined,
         GOV_TOOLS_URL: process.env.EXPO_PUBLIC_GOV_TOOLS_URL as string,
         BLOCKFROST_PROXY_URL: process.env
           .EXPO_PUBLIC_BLOCKFROST_PROXY_URL as string,
@@ -155,7 +157,7 @@ const validateEnvironment = (): AppConfig | null => {
         ZENDESK_NEW_REQUEST_URL: str({
           desc: 'URL to create a new Zendesk request',
         }),
-        BANXA_URL: str({ desc: 'URL to Banxa partner' }),
+        MELD_CHECKOUT_URL: str({ default: '' }),
         GOV_TOOLS_URL: str({ desc: 'URL to gov.tools' }),
         BLOCKFROST_PROXY_URL: str({
           desc: 'Lace Blockfrost proxy base URL; per-network paths derived in code',
@@ -323,6 +325,10 @@ const validateEnvironment = (): AppConfig | null => {
       },
       nftCdnUrl: validatedEnvironment.NFT_CDN_URL,
       coinGeckoApiBaseUrl: validatedEnvironment.COINGECKO_API_BASE_URL,
+      buyProvider: {
+        name: 'Meld',
+        url: validatedEnvironment.MELD_CHECKOUT_URL,
+      },
       steelswapApiBaseUrl: validatedEnvironment.STEELSWAP_API_BASE_URL,
       cardanoCubeBaseUrl: validatedEnvironment.CARDANO_CUBE_BASE_URL,
     };
@@ -348,7 +354,6 @@ const validateEnvironment = (): AppConfig | null => {
       'EXPO_PUBLIC_FAQ_RECOVERY_PHRASE_URL',
       'EXPO_PUBLIC_FAQ_COPY_PASTE_RECOVERY_PHRASE_URL',
       'EXPO_PUBLIC_ZENDESK_NEW_REQUEST_URL',
-      'EXPO_PUBLIC_BANXA_URL',
       'EXPO_PUBLIC_GOV_TOOLS_URL',
       'EXPO_PUBLIC_LEARN_MORE_URL',
       'EXPO_PUBLIC_URL_LACE_PAGE',

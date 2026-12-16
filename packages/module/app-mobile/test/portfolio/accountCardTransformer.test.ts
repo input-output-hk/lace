@@ -64,9 +64,9 @@ describe('accountCardTransformer', () => {
     tokensGroupedByAccount: {},
     currency: { name: 'USD', ticker: '$' },
     portfolioActions: {
-      onBuyPress: () => {},
+      onAccountBuyPress: vi.fn(),
       onSendPress: () => {},
-      onReceivePress: () => {},
+      onAccountReceivePress: vi.fn(),
     },
     arePricesAvailable: true,
     createSendAction: () => () => {},
@@ -106,18 +106,35 @@ describe('accountCardTransformer', () => {
   });
 
   describe('buy action', () => {
-    it('should include buy action when portfolioActions has onBuyPress', () => {
-      const account = createMockAccount('Cardano', 'cardano-account-1');
+    it.each(['Cardano', 'Bitcoin'])(
+      'targets the tapped %s account for Buy and Receive',
+      blockchain => {
+        const account = createMockAccount(blockchain, 'selected-account');
 
-      const result = transformAccountToCard({
-        ...defaultParams,
-        account,
-      });
+        const result = transformAccountToCard({
+          ...defaultParams,
+          account,
+        });
 
-      expect(result.onBuyPress).toBeDefined();
+        result.onBuyPress?.();
+        expect(
+          defaultParams.portfolioActions.onAccountBuyPress,
+        ).toHaveBeenCalledWith(account.accountId);
+        result.onReceivePress?.();
+        expect(
+          defaultParams.portfolioActions.onAccountReceivePress,
+        ).toHaveBeenCalledWith(account.accountId);
+      },
+    );
+
+    it('does not offer a purchase for Midnight', () => {
+      const account = createMockAccount('Midnight', 'midnight-account-1');
+      expect(
+        transformAccountToCard({ ...defaultParams, account }).onBuyPress,
+      ).toBeUndefined();
     });
 
-    it('should not include buy action when portfolioActions omits onBuyPress', () => {
+    it('hides Buy when the provider is unavailable', () => {
       const account = createMockAccount('Cardano', 'cardano-account-1');
 
       const result = transformAccountToCard({
@@ -125,7 +142,7 @@ describe('accountCardTransformer', () => {
         account,
         portfolioActions: {
           onSendPress: () => {},
-          onReceivePress: () => {},
+          onAccountReceivePress: () => {},
         },
       });
 

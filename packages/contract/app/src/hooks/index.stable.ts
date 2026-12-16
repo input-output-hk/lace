@@ -3,5 +3,5 @@
 // stable-omits: AccountWithBlockchain, UseAccountSupportsNftsOptions
 // stable-omits: UseAccountSupportsNftsResult
 // stable-omits: createContextualUseUICustomisation, useAccountSupportsNfts
-// stable-omits: useNftViewReset, useUICustomisation
+// stable-omits: useBuyProvider, useNftViewReset, useUICustomisation
 export {};
