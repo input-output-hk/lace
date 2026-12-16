@@ -23,7 +23,10 @@ const isWebContext = true;
  * @type {import('metro-config').MetroConfig}
  */
 const customConfig = {
-  cacheVersion: 'lace-extension',
+  // Metro inlines the checkout URL, so switching endpoints must invalidate cached transforms.
+  cacheVersion: `lace-extension:${
+    process.env.EXPO_PUBLIC_MELD_CHECKOUT_URL ?? ''
+  }`,
   transformer: {
     babelTransformerPath: require.resolve('react-native-svg-transformer'),
     getTransformOptions: async () => ({

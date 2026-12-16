@@ -5,5 +5,6 @@
 // enforces it.
 
 export * from './useAccountSupportsNfts';
+export * from './useBuyProvider';
 export * from './useNftViewReset';
 export * from './useUICustomisation';

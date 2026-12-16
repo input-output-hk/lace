@@ -1,10 +1,10 @@
 Lace public source snapshot
 ===========================
 
-release-tag:         lace-extension@2.5.2
+release-tag:         lace-ios@2.5.2
 source-repo:         input-output-hk/lace-platform (private)
-source-commit:       2ccc2f6acffa3b5487670ea5c6b173398e49899a
-snapshot-utc:        2026-11-23T15:55:47.696Z
+source-commit:       a437f273d8225a11c5f87ae3a6f1e687109d56ba
+snapshot-utc:        2026-12-16T16:53:20.988Z
 
 allowlist-sha256:    25d765a3d19a5eb2a206b1e50e7e2ded746c4238390a129b74a84129e9dbfa0c
 excludelist-sha256:  07d0e97ca2c3647087c60eff5d736142a6d7508209a5aa89c655543446d05bbd

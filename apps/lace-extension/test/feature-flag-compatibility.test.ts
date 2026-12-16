@@ -68,7 +68,7 @@ const experimentalFeatureFlags: FeatureFlag[] = [
   { key: FeatureFlagKey('BLOCKCHAIN_MIDNIGHT_TEE_VERITEE_PROOF_SERVER') },
 ];
 
-it('keeps Banxa disabled until BUY_FLOW is explicitly enabled', () => {
+it('keeps Meld disabled until BUY_FLOW is explicitly enabled', () => {
   expect(defaultFeatureFlags.map(flag => flag.key)).not.toContain(
     FeatureFlagKey('BUY_FLOW'),
   );

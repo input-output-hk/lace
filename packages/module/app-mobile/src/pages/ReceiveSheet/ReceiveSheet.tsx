@@ -11,6 +11,7 @@ import type { SheetRoutes, SheetScreenProps } from '@lace-lib/navigation';
 
 export const ReceiveSheet = ({
   navigation,
+  route,
 }: SheetScreenProps<SheetRoutes.Receive>) => {
   const {
     headerTitle,
@@ -35,7 +36,7 @@ export const ReceiveSheet = ({
     selectedAddressTabIndex,
     onSelectAddressTab,
     currentAddress,
-  } = useReceiveSheet();
+  } = useReceiveSheet(route.params?.accountId);
 
   useEffect(() => {
     const areFooterButtonsVertical = !!(buyAssetsText && onBuyAssetsPress);

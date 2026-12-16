@@ -110,6 +110,9 @@ const validateEnvironment = (): AppConfig => {
       LACE_TERMS_OF_USE_URL:
         process.env.LACE_TERMS_OF_USE_URL ||
         process.env.EXPO_PUBLIC_LACE_TERMS_OF_USE_URL,
+      MELD_CHECKOUT_URL:
+        process.env.MELD_CHECKOUT_URL ||
+        process.env.EXPO_PUBLIC_MELD_CHECKOUT_URL,
       STEELSWAP_API_BASE_URL:
         process.env.STEELSWAP_API_BASE_URL ||
         process.env.EXPO_PUBLIC_STEELSWAP_API_BASE_URL,
@@ -220,6 +223,7 @@ const validateEnvironment = (): AppConfig => {
       LACE_TERMS_OF_USE_URL: str({
         desc: 'URL to Lace Terms of Use',
       }),
+      MELD_CHECKOUT_URL: str({ default: '' }),
       STEELSWAP_API_BASE_URL: str({
         desc: 'Steelswap API base URL',
         default: '',
@@ -315,6 +319,7 @@ const validateEnvironment = (): AppConfig => {
     midnightFoundationTermsAndConditionsUrl:
       validatedEnvironment.MIDNIGHT_FOUNDATION_TERMS_AND_CONDITIONS_URL,
     laceTermsOfUseUrl: validatedEnvironment.LACE_TERMS_OF_USE_URL,
+    buyProvider: { name: 'Meld', url: validatedEnvironment.MELD_CHECKOUT_URL },
     steelswapApiBaseUrl: validatedEnvironment.STEELSWAP_API_BASE_URL,
     nftCdnUrl: validatedEnvironment.NFT_CDN_URL,
     cardanoCubeBaseUrl: validatedEnvironment.CARDANO_CUBE_BASE_URL,

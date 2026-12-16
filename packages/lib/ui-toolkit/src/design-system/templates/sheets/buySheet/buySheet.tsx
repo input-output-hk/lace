@@ -19,6 +19,7 @@ interface BuySheetProps {
   dropdownItems: DropdownItem[];
   selectedAccountId?: string;
   actionText: string;
+  providerLogo?: React.ReactNode;
   disclaimerTitle: string;
   disclaimerText: React.ReactNode;
   onAccountSelection: (index: number) => void;
@@ -34,6 +35,7 @@ export const BuySheet = ({
   dropdownItems,
   selectedAccountId,
   actionText,
+  providerLogo,
   disclaimerTitle,
   disclaimerText,
   onAccountSelection,
@@ -60,7 +62,7 @@ export const BuySheet = ({
       <View style={styles.disclaimerSection}>
         <Text.S testID={`${testID}-disclaimer-title`}>{disclaimerTitle}</Text.S>
         <View style={styles.logoContainer}>
-          <Logos.BanxaFull size={200} testID="banxa-logo" />
+          {providerLogo ?? <Logos.BanxaFull size={200} testID="banxa-logo" />}
         </View>
         <Text.XS testID={`${testID}-disclaimer-text`}>{disclaimerText}</Text.XS>
       </View>

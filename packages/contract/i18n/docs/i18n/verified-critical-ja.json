@@ -42,6 +42,7 @@
   "midnight.send-flow.stage.inclusion",
   "midnight.send-flow.stage.confirmation",
   "midnight.send-flow.proof-material",
+  "midnight.filtered-dust-sync.title",
   "midnight.filtered-dust-sync.label",
   "midnight.filtered-dust-sync.disclosure",
   "midnight.filtered-dust-sync.description",

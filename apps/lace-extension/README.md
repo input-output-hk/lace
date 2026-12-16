@@ -19,6 +19,8 @@ Before running `build:ui`, `build:dev:ui`, or `dev:ui`, you must run `npm run pr
 - Merges them and adds the `EXPO_PUBLIC_` prefix required by Expo
 - Outputs to `apps/lace-extension/.env`
 
+The UI export reloads this file with `run-with-env.ts`. Nx can inherit the previous build's Expo values, so reloading keeps the checkout URL in the UI in sync with the manifest when switching build profiles.
+
 **Note**: The `build` and `build:dev` commands automatically call `prepare:expo-env`, so you don't need to run it manually for full builds.
 
 ### Script Naming Convention

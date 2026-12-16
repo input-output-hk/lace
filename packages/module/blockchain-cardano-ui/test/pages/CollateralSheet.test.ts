@@ -54,7 +54,10 @@ describe('CollateralSheet Buy availability', () => {
     vi.mocked(useLaceSelector).mockReturnValue(true);
     render(React.createElement(CollateralSheet, props));
     footer().primaryButton?.onPress();
-    expect(NavigationControls.navigate).toHaveBeenCalledWith(SheetRoutes.Buy);
+    expect(NavigationControls.navigate).toHaveBeenCalledWith(SheetRoutes.Buy, {
+      accountId: 'account-id',
+      source: 'collateral',
+    });
   });
 
   it('keeps Cancel and hides Buy when the shared gate denies it', () => {

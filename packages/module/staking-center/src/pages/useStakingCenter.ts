@@ -403,7 +403,10 @@ export const useStakingCenter = () => {
   );
 
   const handleAddFunds = useCallback((accountId: string) => {
-    NavigationControls.navigate(SheetRoutes.Buy, { accountId });
+    NavigationControls.navigate(SheetRoutes.Buy, {
+      accountId,
+      source: 'staking',
+    });
   }, []);
   const isStakingStatusLoading = stakingStatus.stakingStatus === 'loading';
 

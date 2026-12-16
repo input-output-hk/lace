@@ -56,6 +56,9 @@
           "env": "STEELSWAP_API_BASE_URL"
         },
         {
+          "env": "MELD_CHECKOUT_URL"
+        },
+        {
           "env": "CARDANO_CUBE_BASE_URL"
         },
         {

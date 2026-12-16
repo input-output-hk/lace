@@ -321,7 +321,7 @@ export const MidnightSettingsSheet = () => {
       case 'settings':
         break;
       case 'dust-reset':
-        title = 'midnight.filtered-dust-sync.label';
+        title = 'midnight.filtered-dust-sync.title';
         primaryLabel = 'midnight.filtered-dust-sync.reset-confirm';
         onPress = confirmDustReset;
         secondaryButton = {
@@ -331,7 +331,7 @@ export const MidnightSettingsSheet = () => {
         };
         break;
       case 'filtered-sync-consent':
-        title = 'midnight.filtered-dust-sync.label';
+        title = 'midnight.filtered-dust-sync.title';
         primaryLabel = 'midnight.proof-server.disclosure.confirm';
         onPress = confirmDustSync;
         secondaryButton = {
