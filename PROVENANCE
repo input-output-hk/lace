@@ -1,10 +1,10 @@
 Lace public source snapshot
 ===========================
 
-release-tag:         lace-extension@2.5.3
+release-tag:         lace-android@2.5.3
 source-repo:         input-output-hk/lace-platform (private)
-source-commit:       8ee3510bab093d634fb466a8fd755de81a83ca5a
-snapshot-utc:        2026-12-16T17:30:55.355Z
+source-commit:       a437f273d8225a11c5f87ae3a6f1e687109d56ba
+snapshot-utc:        2026-12-16T17:36:03.660Z
 
 allowlist-sha256:    25d765a3d19a5eb2a206b1e50e7e2ded746c4238390a129b74a84129e9dbfa0c
 excludelist-sha256:  07d0e97ca2c3647087c60eff5d736142a6d7508209a5aa89c655543446d05bbd
