@@ -30,11 +30,6 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Collect Workflow Telemetry Build Packages
-        uses: catchpoint/workflow-telemetry-action@v2
-        with:
-          comment_on_pr: false
-
       - name: Setup Node.js and install dependencies
         uses: ./.github/actions/install
         with:
@@ -152,11 +147,6 @@ jobs:
           name: packages-notifications
           path: v1/packages/notifications/dist
 
-      - name: Collect Workflow Telemetry Unit Tests
-        uses: catchpoint/workflow-telemetry-action@v2
-        with:
-          comment_on_pr: false
-
       - name: Execute unit tests
         uses: ./.github/actions/test/unit
 
@@ -222,11 +212,6 @@ jobs:
         with:
           name: packages-notifications
           path: v1/packages/notifications/dist
-
-      - name: Collect Workflow Telemetry Smoke Tests
-        uses: catchpoint/workflow-telemetry-action@v2
-        with:
-          comment_on_pr: false
 
       - name: Build Lace Chromium browser extension
         uses: ./.github/actions/build/app
@@ -320,11 +305,6 @@ jobs:
         with:
           name: packages-notifications
           path: v1/packages/notifications/dist
-
-      - name: Collect Workflow Telemetry Smoke Tests
-        uses: catchpoint/workflow-telemetry-action@v2
-        with:
-          comment_on_pr: false
 
       - name: Build Lace Firefox browser extension
         uses: ./.github/actions/build/app
