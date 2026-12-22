@@ -39,7 +39,10 @@ const transformManifest = (content, mode, jsAssets = []) => {
       process.env.BLOCKFROST_URL_PREPROD,
       process.env.BLOCKFROST_URL_PREVIEW,
       process.env.BLOCKFROST_URL_SANCHONET
-    ].join(' ');
+    ]
+      // A CSP path without a trailing slash matches only that path, excluding /api/v0 requests.
+      .map((url) => (process.env.BLOCKFROST_USE_PROXY === 'true' && url?.includes('/extension/') ? url + '/' : url))
+      .join(' ');
 
     manifest.content_security_policy.extension_pages = manifest.content_security_policy.extension_pages
       .replace('$CARDANO_WS_SERVER_URLS', cardanoWsServicesUrls)

@@ -256,6 +256,13 @@ jobs:
     runs-on: ubuntu-22.04
     needs: prepare
 
+    env:
+      BLOCKFROST_USE_PROXY: 'true'
+      BLOCKFROST_PROJECT_ID_SANCHONET: ''
+      BLOCKFROST_URL_MAINNET: https://blockfrost.lw.iog.io/extension/mainnet
+      BLOCKFROST_URL_PREPROD: https://blockfrost.lw.iog.io/extension/preprod
+      BLOCKFROST_URL_PREVIEW: https://blockfrost.lw.iog.io/extension/preview
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -323,9 +330,6 @@ jobs:
         uses: ./.github/actions/build/app
         with:
           BROWSER_TARGET: 'firefox'
-          BLOCKFROST_PROJECT_ID_MAINNET: ${{ secrets.BLOCKFROST_PROJECT_ID_MAINNET }}
-          BLOCKFROST_PROJECT_ID_PREPROD: ${{ secrets.BLOCKFROST_PROJECT_ID_PREPROD }}
-          BLOCKFROST_PROJECT_ID_PREVIEW: ${{ secrets.BLOCKFROST_PROJECT_ID_PREVIEW }}
           MAESTRO_PROJECT_ID_MAINNET: ${{ secrets.MAESTRO_PROJECT_ID_MAINNET }}
           MAESTRO_PROJECT_ID_TESTNET: ${{ secrets.MAESTRO_PROJECT_ID_TESTNET }}
           DIR: v1/apps/browser-extension-wallet

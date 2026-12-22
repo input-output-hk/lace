@@ -4,13 +4,13 @@ description: Build app
 inputs:
   BLOCKFROST_PROJECT_ID_MAINNET:
     description: 'MainNet Project ID for Blockfrost API usage'
-    required: true
+    required: false
   BLOCKFROST_PROJECT_ID_PREPROD:
     description: 'PreProd Project ID for Blockfrost API usage'
-    required: true
+    required: false
   BLOCKFROST_PROJECT_ID_PREVIEW:
     description: 'Preview Project ID for Blockfrost API usage'
-    required: true
+    required: false
   MAESTRO_PROJECT_ID_MAINNET:
     description: 'MainNet Project ID for Bitcoin API usage'
     required: true

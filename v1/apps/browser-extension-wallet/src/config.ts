@@ -39,6 +39,8 @@ export type Config = {
   MEMPOOL_URLS: Record<BitcoinNetworks, string>;
 };
 
+const useBlockfrostProxy = process.env.BLOCKFROST_USE_PROXY === 'true';
+
 // eslint-disable-next-line complexity
 const envChecks = (chosenChain: Wallet.ChainName): void => {
   if (
@@ -50,9 +52,10 @@ const envChecks = (chosenChain: Wallet.ChainName): void => {
     !process.env.BLOCKFROST_URL_MAINNET ||
     !process.env.BLOCKFROST_URL_PREPROD ||
     !process.env.BLOCKFROST_URL_PREVIEW ||
-    !process.env.BLOCKFROST_PROJECT_ID_MAINNET ||
-    !process.env.BLOCKFROST_PROJECT_ID_PREPROD ||
-    !process.env.BLOCKFROST_PROJECT_ID_PREVIEW
+    (!useBlockfrostProxy &&
+      (!process.env.BLOCKFROST_PROJECT_ID_MAINNET ||
+        !process.env.BLOCKFROST_PROJECT_ID_PREPROD ||
+        !process.env.BLOCKFROST_PROJECT_ID_PREVIEW))
   ) {
     throw new Error('env vars not complete');
   }
@@ -77,19 +80,19 @@ const envChecks = (chosenChain: Wallet.ChainName): void => {
 const getBlockfrostConfigs = (): ByNetwork<BlockfrostEndpoint> => ({
   Mainnet: {
     baseUrl: process.env.BLOCKFROST_URL_MAINNET,
-    projectId: process.env.BLOCKFROST_PROJECT_ID_MAINNET
+    projectId: useBlockfrostProxy ? undefined : process.env.BLOCKFROST_PROJECT_ID_MAINNET
   },
   Preprod: {
     baseUrl: process.env.BLOCKFROST_URL_PREPROD,
-    projectId: process.env.BLOCKFROST_PROJECT_ID_PREPROD
+    projectId: useBlockfrostProxy ? undefined : process.env.BLOCKFROST_PROJECT_ID_PREPROD
   },
   Preview: {
     baseUrl: process.env.BLOCKFROST_URL_PREVIEW,
-    projectId: process.env.BLOCKFROST_PROJECT_ID_PREVIEW
+    projectId: useBlockfrostProxy ? undefined : process.env.BLOCKFROST_PROJECT_ID_PREVIEW
   },
   Sanchonet: {
     baseUrl: process.env.BLOCKFROST_URL_SANCHONET,
-    projectId: process.env.BLOCKFROST_PROJECT_ID_SANCHONET
+    projectId: useBlockfrostProxy ? undefined : process.env.BLOCKFROST_PROJECT_ID_SANCHONET
   }
 });
 
